@@ -1,0 +1,278 @@
+{
+  "customers": [
+    {
+      "id": "cust001",
+      "shop_name": "Delgado's Auto Repair",
+      "contact": "Mike Delgado",
+      "route_day": "Tuesday",
+      "stop_number": 4,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 1240.0,
+      "weekly_payment_cad": 75.0,
+      "credit_limit_cad": 3000.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "QD3R250 dial torque wrench — arriving next route"
+      ],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "FHLD80 flex-head ratchet",
+        "SGDMRC44B screwdriver set"
+      ],
+      "last_visit": "2026-06-30",
+      "last_visit_note": "Was eyeing the CT9075 impact. Bring the kit version to show him.",
+      "notes": "Reliable payer. Owns the shop, 3 bays. Good upsell target for cordless."
+    },
+    {
+      "id": "cust002",
+      "shop_name": "Northside Fleet Service",
+      "contact": "Dave Kowalski",
+      "route_day": "Tuesday",
+      "stop_number": 7,
+      "account_status": "behind",
+      "revolving_account": true,
+      "balance_owed_cad": 2860.0,
+      "weekly_payment_cad": 120.0,
+      "credit_limit_cad": 3000.0,
+      "weeks_past_due": 3,
+      "open_orders": [],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "ATECH3FR250B torque wrench (financed)"
+      ],
+      "last_visit": "2026-06-30",
+      "last_visit_note": "Missed last two payments. Said cash flow is tight until fleet contract pays out.",
+      "notes": "Approaching credit limit and 3 weeks behind. Collect before selling more. Do not extend more RA credit until caught up."
+    },
+    {
+      "id": "cust003",
+      "shop_name": "Apex Performance Garage",
+      "contact": "Sara Nguyen",
+      "route_day": "Wednesday",
+      "stop_number": 2,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 540.0,
+      "weekly_payment_cad": 60.0,
+      "credit_limit_cad": 2500.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "KMP1422 14-drawer roll cab (Arctic Silver) — configured, on Snap-on Credit, 3-4 weeks from DC"
+      ],
+      "warranty_ready": [
+        "SGDMRC44B screwdriver — replacement handle came in"
+      ],
+      "recent_purchases": [
+        "OEXM710B metric wrench set"
+      ],
+      "last_visit": "2026-07-01",
+      "last_visit_note": "Financing approved on the roll cab. Confirm color at next visit.",
+      "notes": "Growing shop. Strong candidate for diagnostics down the road."
+    },
+    {
+      "id": "cust004",
+      "shop_name": "Miller Bros. Automotive",
+      "contact": "Tom Miller",
+      "route_day": "Wednesday",
+      "stop_number": 5,
+      "account_status": "hold",
+      "revolving_account": true,
+      "balance_owed_cad": 3120.0,
+      "weekly_payment_cad": 100.0,
+      "credit_limit_cad": 3000.0,
+      "weeks_past_due": 6,
+      "open_orders": [],
+      "warranty_ready": [],
+      "recent_purchases": [],
+      "last_visit": "2026-06-17",
+      "last_visit_note": "Over limit and 6 weeks past due. Account on hold. Skipped the stop twice.",
+      "notes": "ACCOUNT ON HOLD — over credit limit and 6 weeks past due. No new sales. Collection conversation needed; consider Snap-on Credit collections if no payment this week."
+    },
+    {
+      "id": "cust005",
+      "shop_name": "Riverside Tire & Auto",
+      "contact": "Jen Park",
+      "route_day": "Thursday",
+      "stop_number": 3,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 890.0,
+      "weekly_payment_cad": 50.0,
+      "credit_limit_cad": 2000.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "312SIMFMYA metric socket set — restocking, bring next visit"
+      ],
+      "warranty_ready": [
+        "80THDA ratchet — warranty replacement ready to hand off"
+      ],
+      "recent_purchases": [
+        "PL400B pliers set",
+        "ECF930 work light"
+      ],
+      "last_visit": "2026-07-02",
+      "last_visit_note": "Warranty ratchet is on the truck for her — hand it off first thing.",
+      "notes": "Steady weekly buyer. Two techs, both on their own RAs."
+    },
+    {
+      "id": "cust006",
+      "shop_name": "Precision Diesel Works",
+      "contact": "Carlos Mendez",
+      "route_day": "Thursday",
+      "stop_number": 8,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 4750.0,
+      "weekly_payment_cad": 200.0,
+      "credit_limit_cad": 6000.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "TRITON-D10 scan tool — financed, software subscription pending activation"
+      ],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "CT9075 18V impact wrench",
+        "SPBS704A prybar set"
+      ],
+      "last_visit": "2026-07-02",
+      "last_visit_note": "Heavy-duty shop, high spender. Walk through TechKnow subscription setup.",
+      "notes": "Best customer on the route. High limit, always current. Diagnostics and big-ticket buyer."
+    },
+    {
+      "id": "cust007",
+      "shop_name": "Gary's Transmission",
+      "contact": "Gary Fournier",
+      "route_day": "Monday",
+      "stop_number": 6,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 320.0,
+      "weekly_payment_cad": 40.0,
+      "credit_limit_cad": 1500.0,
+      "weeks_past_due": 0,
+      "open_orders": [],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "ECF930 work light"
+      ],
+      "last_visit": "2026-06-29",
+      "last_visit_note": "Almost paid off. Good time to introduce a bigger purchase.",
+      "notes": "One-man shop. Low limit but never misses a payment."
+    },
+    {
+      "id": "cust008",
+      "shop_name": "Elite Collision Centre",
+      "contact": "Priya Sharma",
+      "route_day": "Monday",
+      "stop_number": 9,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 1670.0,
+      "weekly_payment_cad": 90.0,
+      "credit_limit_cad": 4000.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "KRA2411 roll cab (Gloss Black) — on Snap-on Credit, 2-3 weeks from DC"
+      ],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "OEXM710B wrench set",
+        "CTR725 cordless ratchet kit"
+      ],
+      "last_visit": "2026-06-29",
+      "last_visit_note": "Body shop expanding, added two techs. Introduce them and open new RAs.",
+      "notes": "Growth account. Two new techs are strong prospects for starter sets."
+    },
+    {
+      "id": "cust009",
+      "shop_name": "Hometown Auto Service",
+      "contact": "Ryan O'Brien",
+      "route_day": "Friday",
+      "stop_number": 1,
+      "account_status": "new",
+      "revolving_account": false,
+      "balance_owed_cad": 0.0,
+      "weekly_payment_cad": 0.0,
+      "credit_limit_cad": 0.0,
+      "weeks_past_due": 0,
+      "open_orders": [],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "SGDMRC44B screwdriver set (cash)"
+      ],
+      "last_visit": "2026-07-03",
+      "last_visit_note": "New stop, paying cash so far. Offer to set up a revolving account.",
+      "notes": "Prospect. Not yet on RA — start the credit application if he buys again."
+    },
+    {
+      "id": "cust010",
+      "shop_name": "Summit 4x4 & Offroad",
+      "contact": "Derek Hall",
+      "route_day": "Friday",
+      "stop_number": 4,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 2140.0,
+      "weekly_payment_cad": 110.0,
+      "credit_limit_cad": 3500.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "CT9075 impact wrench — sold, restocking for him"
+      ],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "ATECH3FR250B torque wrench"
+      ],
+      "last_visit": "2026-07-03",
+      "last_visit_note": "Loves cordless. Show him the CTR725 ratchet kit.",
+      "notes": "Enthusiast shop. Reliable payer, good cordless upsell target."
+    },
+    {
+      "id": "cust011",
+      "shop_name": "City Centre Lube & Brake",
+      "contact": "Amir Haddad",
+      "route_day": "Tuesday",
+      "stop_number": 11,
+      "account_status": "behind",
+      "revolving_account": true,
+      "balance_owed_cad": 1480.0,
+      "weekly_payment_cad": 65.0,
+      "credit_limit_cad": 2000.0,
+      "weeks_past_due": 2,
+      "open_orders": [],
+      "warranty_ready": [
+        "PL400B pliers — diagonal cutter warranty replacement ready"
+      ],
+      "recent_purchases": [
+        "PL400B pliers set"
+      ],
+      "last_visit": "2026-06-30",
+      "last_visit_note": "Two weeks behind but hands off the warranty pliers, then ask for a double payment.",
+      "notes": "Slipping behind. Collect the arrears before any new sale."
+    },
+    {
+      "id": "cust012",
+      "shop_name": "Lakeshore Marine & Auto",
+      "contact": "Nathan Cole",
+      "route_day": "Thursday",
+      "stop_number": 12,
+      "account_status": "current",
+      "revolving_account": true,
+      "balance_owed_cad": 760.0,
+      "weekly_payment_cad": 55.0,
+      "credit_limit_cad": 2500.0,
+      "weeks_past_due": 0,
+      "open_orders": [
+        "ZEUS+ diagnostic platform — quoted, financing application submitted"
+      ],
+      "warranty_ready": [],
+      "recent_purchases": [
+        "SPBS704A prybar set"
+      ],
+      "last_visit": "2026-07-02",
+      "last_visit_note": "ZEUS financing pending. Follow up on the credit decision.",
+      "notes": "Seasonal marine work. Considering the ZEUS platform — big financed sale if it lands."
+    }
+  ]
+}

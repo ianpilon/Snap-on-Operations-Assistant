@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snap-on Operations Assistant — Demo</title>
+  <script type="module">
+    import Vapi from "https://esm.sh/@vapi-ai/web";
+    window.VapiSDK = Vapi;
+    window.dispatchEvent(new Event("vapi-sdk-ready"));
+  </script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #e1e5ea;
+      --text: #171a1c;
+      --muted: #5c6b7a;
+      --accent: #e4002b;
+      --accent-dark: #b00020;
+      --success: #1f9d55;
+      --warn: #c97a0a;
+      --error: #c0392b;
+      --code-bg: #0d1117;
+      --code-text: #d6deeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, #111417 0%, #2a0d12 45%, #e4002b 130%);
+      color: white;
+      padding: 32px 24px;
+    }
+    header .container { max-width: 1300px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+    header .brand-tag {
+      display: inline-block;
+      background: #e4002b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    header p { margin: 0; opacity: 0.9; }
+    .header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .header-text { flex: 1 1 auto; min-width: 0; }
+    .header-cta { flex: 0 0 auto; }
+    @media (max-width: 640px) {
+      .header-cta { width: 100%; }
+      .header-cta .call-btn { width: 100%; }
+    }
+    .container { max-width: 1300px; margin: 0 auto; padding: 24px; }
+    .call-banner { max-width: 1300px; }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .layout-left { position: sticky; top: 16px; }
+    .layout-left > .tool {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 32px);
+    }
+    .layout-left > .tool > .tool-body {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .layout-right { min-width: 0; }
+    .layout-right > .tool:last-child { margin-bottom: 0; }
+    .layout-right .tool-body { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .layout-grid { grid-template-columns: 1fr; }
+      .layout-left { position: static; }
+      .layout-left > .tool { max-height: none; }
+    }
+    .status-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.15);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffd66e;
+    }
+    .pill.live .dot { background: #4ade80; }
+    .pill.down .dot { background: #f87171; }
+    .intro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin: 24px 0;
+    }
+    .intro h2 { margin: 0 0 12px; font-size: 18px; }
+    .intro p { margin: 8px 0; color: var(--muted); }
+    .call-btn {
+      background: #fff;
+      color: var(--accent-dark);
+      border: 2px solid #fff;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+    .call-btn:hover {
+      background: #ffe9ec;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .call-btn.connecting {
+      background: #fff4dd;
+      color: #8a5306;
+      border-color: #fff4dd;
+      cursor: wait;
+    }
+    .call-btn.active {
+      background: var(--error);
+      color: white;
+      border-color: var(--error);
+    }
+    .call-btn.active:hover { background: #8e2820; border-color: #8e2820; }
+    .call-btn.ended {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border-color: rgba(255,255,255,0.4);
+      cursor: default;
+    }
+    .call-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .call-banner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    .call-banner.active { background: #fff1f3; border-bottom-color: #f6c9d1; }
+    .call-status {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .call-status.error { color: var(--error); }
+    .transcript-panel {
+      margin-top: 12px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .transcript-header {
+      padding: 8px 12px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .transcript-lines {
+      padding: 10px 14px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .transcript-line { margin-bottom: 6px; }
+    .transcript-line.user { color: var(--text); }
+    .transcript-line.assistant { color: var(--accent-dark); }
+    .transcript-role {
+      display: inline-block;
+      min-width: 36px;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .transcript-empty {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-style: italic;
+    }
+    .tool {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .tool-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+    }
+    .tool-header h3 {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    .tool-header .tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tool-body {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 760px) {
+      .tool-body { grid-template-columns: 1fr; }
+    }
+    .col h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .examples {
+      margin: 0 0 16px;
+      padding-left: 18px;
+      color: var(--text);
+    }
+    .examples li { margin-bottom: 6px; }
+    .examples li::marker { color: var(--accent); }
+    .expected {
+      background: #fef1f3;
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: var(--text);
+      margin: 0;
+    }
+    .tester {
+      background: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .tester label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .tester input, .tester textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 10px;
+    }
+    .tester textarea { resize: vertical; min-height: 60px; }
+    .tester button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tester button:hover { background: var(--accent-dark); }
+    .tester button:disabled { background: #9aa5b1; cursor: not-allowed; }
+    .quick-fills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .quick-fills button {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .quick-fills button:hover { background: #fef1f3; border-color: var(--accent); }
+    .result {
+      margin-top: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+    }
+    .result.show { display: block; }
+    .result.error { background: #2d1717; color: #ffb3b3; }
+    .loading {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding-top: 12px;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab .count {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      background: #eef0f3;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tab.active .count { background: #fcdde3; color: var(--accent-dark); }
+    .data-panel { padding: 4px 0; }
+    .data-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: white;
+    }
+    .data-card .name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+    .data-card .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .data-card .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .data-card .row .label {
+      flex: 0 0 110px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding-top: 2px;
+    }
+    .data-card .row .value { flex: 1; color: var(--text); }
+    .tag {
+      display: inline-block;
+      background: #fef1f3;
+      color: var(--accent-dark);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .tag.muted { background: #f0f2f5; color: var(--muted); }
+    .tag.success { background: #e6f7ed; color: var(--success); }
+    .tag.warn { background: #fdf2dd; color: var(--warn); }
+    .tag.danger { background: #fde6e6; color: var(--error); }
+    .expand-toggle {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 6px;
+    }
+    .expand-toggle:hover { text-decoration: underline; }
+    .expand-content {
+      display: none;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .expand-content.open { display: block; }
+    .policy-file {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .policy-file-header {
+      padding: 12px 16px;
+      background: #fafbfc;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .policy-file-header:hover { background: #f0f2f5; }
+    .policy-file-header .filename {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .policy-chunks { display: none; padding: 12px 16px; }
+    .policy-chunks.open { display: block; }
+    .policy-chunk {
+      background: #fafbfc;
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      border-radius: 0 4px 4px 0;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .policy-chunk .chunk-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .empty-state {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-note {
+      background: #eef7f0;
+      border: 1px solid #b8dfc4;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin: 24px 0;
+      font-size: 13px;
+      color: #1f5133;
+    }
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-row">
+        <div class="header-text">
+          <span class="brand-tag">Snap-on · Demo</span>
+          <h1>Snap-on Operations Assistant</h1>
+          <p>Talk to your business while you drive — inventory, customer accounts, and program policy, hands-free.</p>
+        </div>
+        <div class="header-cta">
+          <button id="callBtn" class="call-btn" onclick="toggleCall()">🎙️ Talk to it in your browser</button>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span class="pill" id="serverPill"><span class="dot"></span><span id="serverStatus">Checking server…</span></span>
+        <span class="pill" id="dataPill"><span class="dot"></span><span id="dataStatus">Loading data counts…</span></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="call-banner" id="callBanner" style="display: none;">
+    <p class="call-status" id="callStatus"></p>
+    <div id="transcriptPanel" class="transcript-panel" style="display: none;">
+      <div class="transcript-header">Live transcript</div>
+      <div id="transcriptLines" class="transcript-lines"></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="intro">
+      <h2>What this is</h2>
+      <p>A hands-free voice co-pilot for a Snap-on franchisee running a tool truck. It answers, out loud, the three questions you hit all day behind the wheel: <strong>is this tool on my truck</strong>, <strong>what's the story at this stop</strong>, and <strong>what does the program say</strong>. It talks to you, never to your customers.</p>
+      <p><strong>Try it — talk in your browser:</strong> Click <em>"🎙️ Talk to it in your browser"</em> (top right). Allow the mic once, then just ask: <em>"Do I have the FHLD80 on the truck?"</em> or <em>"What's the story at Northside?"</em></p>
+      <p><strong>Or verify the data directly:</strong> Each section below hits the exact same backend the voice AI uses. If the tester returns the right answer, the AI can say it on a call.</p>
+    </div>
+
+    <div class="footer-note">
+      <strong>Private and self-hosted.</strong> This demo runs on a private server, not a public AI service — your inventory, balances, and customer data never leave your own box. Nothing here is sent to ChatGPT or any third-party model provider for storage.
+    </div>
+
+    <div class="layout-grid">
+      <div class="layout-left">
+
+    <!-- Data Browser -->
+    <div class="tool">
+      <div class="tool-header">
+        <h3>Data Browser</h3>
+        <div class="tech">Exactly what the voice AI has loaded into memory right now</div>
+      </div>
+      <div style="padding: 0 24px; border-bottom: 1px solid var(--border); background: #fafbfc;">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="tools" onclick="switchTab('tools')">Truck Inventory <span class="count" id="toolCount">…</span></button>
+          <button class="tab" data-tab="customers" onclick="switchTab('customers')">Customer Accounts <span class="count" id="custCount">…</span></button>
+          <button class="tab" data-tab="policies" onclick="switchTab('policies')">Program Policies <span class="count" id="polCount">…</span></button>
+        </div>
+      </div>
+      <div class="tool-body" style="display: block;">
+        <div id="dataPanel-tools" class="data-panel"></div>
+        <div id="dataPanel-customers" class="data-panel" style="display: none;"></div>
+        <div id="dataPanel-policies" class="data-panel" style="display: none;"></div>
+      </div>
+    </div>
+
+      </div><!-- /.layout-left -->
+      <div class="layout-right">
+
+    <!-- Tool 1: Truck Inventory / Tool Lookup -->
+    <div class="tool" id="tool-tools">
+      <div class="tool-header">
+        <h3>Truck Inventory Lookup</h3>
+        <div class="tech">tool: <code>lookup_tool</code> &nbsp;·&nbsp; endpoint: <code>POST /lookup-tool</code></div>
+      </div>
+      <div class="tool-body">
+        <div class="col">
+          <h4>What you can say while driving</h4>
+          <ul class="examples">
+            <li>"Do I have the FHLD80 on the truck?"</li>
+            <li>"How many metric wrench sets are left?"</li>
+            <li>"Is the dial torque wrench in stock?"</li>
+            <li>"What's the price on the 18-volt impact?"</li>
+          </ul>
+          <h4>What the AI says back</h4>
+          <p class="expected">"Yep, three on the truck, ratchet wall driver side, 214.95, lifetime warranty. It's your best seller — keep two on." For an out-of-stock item it gives the PDC reorder timing instead of guessing.</p>
+          <p style="font-size: 13px; color: var(--muted); margin-top: 12px;"><strong>Why it matters for Cliff:</strong> inventory is counted by hand today. This is the on-truck quantity spoken back in the moment — before you promise a customer a tool you don't actually have.</p>
+        </div>
+        <div class="col">
+          <h4>Try it live</h4>
+          <div class="tester">
+            <div class="quick-fills">
+              <button onclick="fill('toolStock','FHLD80')">in stock</button>
+              <button onclick="fill('toolStock','312SIMFMYA')">low stock</button>
+              <button onclick="fill('toolStock','QD3R250')">out of stock</button>
+              <button onclick="fill('toolStock','KRA2411')">DC item</button>
+              <button onclick="fill('toolStock','ABC999')">unknown</button>
+            </div>
+            <label for="toolStock">Stock number (or a tool name)</label>
+            <input id="toolStock" placeholder="e.g. FHLD80, or 'metric wrench set'" />
+            <button onclick="lookupTool()">Look up tool</button>
+            <div class="result" id="toolResult"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool 2: Customer Account Briefing -->
+    <div class="tool" id="tool-customers" style="display: none;">
+      <div class="tool-header">
+        <h3>Customer Account Briefing</h3>
+        <div class="tech">tool: <code>lookup_account</code> &nbsp;·&nbsp; endpoint: <code>POST /search-customers</code></div>
+      </div>
+      <div class="tool-body">
+        <div class="col">
+          <h4>What you can say while driving</h4>
+          <ul class="examples">
+            <li>"What's the story at Delgado's?"</li>
+            <li>"Is Northside behind?"</li>
+            <li>"Anything waiting for Riverside?"</li>
+            <li>"How much does Precision Diesel owe me?"</li>
+          </ul>
+          <h4>What the AI says back</h4>
+          <p class="expected">"Heads up — Northside's behind, three weeks past due, balance 2,860, near their limit. Collect before you sell anything. Nothing waiting for them." It leads with the flag, hands off warranty items first, and won't suggest more credit to someone over-limit.</p>
+          <p style="font-size: 13px; color: var(--muted); margin-top: 12px;"><strong>The pre-stop briefing:</strong> balance, how far past due, open special orders, and any warranty item ready to hand off — in the seconds before you walk in with your arms full.</p>
+        </div>
+        <div class="col">
+          <h4>Try it live</h4>
+          <div class="tester">
+            <div class="quick-fills">
+              <button onclick="fill('custQuery','Delgado')">current</button>
+              <button onclick="fill('custQuery','Northside')">behind</button>
+              <button onclick="fill('custQuery','Miller')">on hold</button>
+              <button onclick="fill('custQuery','Riverside')">warranty ready</button>
+              <button onclick="fill('custQuery','Precision Diesel')">best customer</button>
+            </div>
+            <label for="custQuery">Shop or contact name</label>
+            <input id="custQuery" placeholder="e.g. Delgado's, Northside, Mike" />
+            <button onclick="callTool('search-customers', { customer: document.getElementById('custQuery').value }, 'custResult')">Brief me</button>
+            <div class="result" id="custResult"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool 3: Program Policy Search -->
+    <div class="tool" id="tool-policies" style="display: none;">
+      <div class="tool-header">
+        <h3>Program Policy Search</h3>
+        <div class="tech">tool: <code>search_policies</code> &nbsp;·&nbsp; endpoint: <code>POST /search-policies</code></div>
+      </div>
+      <div class="tool-body">
+        <div class="col">
+          <h4>What you can say while driving</h4>
+          <ul class="examples">
+            <li>"Customer's three weeks behind — what do I do?"</li>
+            <li>"Is a skipping ratchet covered under warranty?"</li>
+            <li>"How long for a roll cab from the DC?"</li>
+            <li>"Should this go on the RA or Snap-on Credit?"</li>
+            <li>"Can he return a configured roll cab?"</li>
+          </ul>
+          <h4>What the AI says back</h4>
+          <p class="expected">"Three or more weeks behind — collect the arrears before you sell anything new on the RA. If they're also over their limit, the account goes on hold: no new sales until they're caught up." It reads from the indexed program docs, never a guess.</p>
+          <p style="font-size: 13px; color: var(--muted); margin-top: 12px;"><strong>Policy docs indexed:</strong> revolving accounts &amp; collections, warranty &amp; returns, franchise program (ordering, settlement, financing), and an operations FAQ.</p>
+        </div>
+        <div class="col">
+          <h4>Try it live</h4>
+          <div class="tester">
+            <div class="quick-fills">
+              <button onclick="fill('policyQuery','customer three weeks behind on payments')">behind on payments</button>
+              <button onclick="fill('policyQuery','ratchet warranty replacement')">ratchet warranty</button>
+              <button onclick="fill('policyQuery','special order roll cab delivery time')">special order</button>
+              <button onclick="fill('policyQuery','RA or Snap-on Credit financing big ticket')">RA vs financing</button>
+              <button onclick="fill('policyQuery','diagnostic software subscription')">software subscription</button>
+            </div>
+            <label for="policyQuery">Search query</label>
+            <input id="policyQuery" placeholder="e.g. collections, warranty, financing, returns" />
+            <button onclick="callTool('search-policies', { query: document.getElementById('policyQuery').value }, 'policyResult')">Search policies</button>
+            <div class="result" id="policyResult"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      </div><!-- /.layout-right -->
+    </div><!-- /.layout-grid -->
+
+  </div>
+
+  <footer>
+    <p>
+      Backend: <code id="apiUrl">snap-on-ops.voiceclaw.ca</code>
+      &nbsp;·&nbsp;
+      A VoiceClaw demo for Cliff — built as a remix of the RTL Voice Business Assistant
+    </p>
+  </footer>
+
+  <script>
+    const API = "https://snap-on-ops.voiceclaw.ca";
+    const VAPI_PUBLIC_KEY = "c7d496d8-e4fb-44fe-9ffe-755d41ae32c3";
+    const VAPI_ASSISTANT_ID = "29c07c69-a292-455f-9996-8876382a14b7";
+
+    // ---- Vapi Web Call ----
+    let vapi = null;
+    let callState = "idle"; // idle | connecting | active | ended
+
+    function ensureVapiReady() {
+      if (window.VapiSDK) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("Vapi SDK failed to load (network or CDN issue)")), 15000);
+        window.addEventListener("vapi-sdk-ready", () => { clearTimeout(timer); resolve(); }, { once: true });
+      });
+    }
+
+    function initVapi() {
+      if (vapi) return vapi;
+      vapi = new window.VapiSDK(VAPI_PUBLIC_KEY);
+
+      vapi.on("call-start", () => { callState = "active"; updateCallUI(); });
+      vapi.on("call-end",   () => {
+        callState = "ended"; updateCallUI();
+        setTimeout(() => { if (callState === "ended") { callState = "idle"; updateCallUI(); } }, 4000);
+      });
+      vapi.on("error", (err) => {
+        console.error("Vapi error:", err);
+        showCallError(err?.message || err?.error?.message || "Call error — see console");
+        callState = "idle"; updateCallUI();
+      });
+      vapi.on("message", (msg) => {
+        if (msg?.type === "transcript" && msg?.transcriptType === "final" && msg?.transcript) {
+          addTranscriptLine(msg.role === "user" ? "user" : "assistant", msg.transcript);
+        }
+      });
+
+      return vapi;
+    }
+
+    async function toggleCall() {
+      if (callState === "active") { vapi?.stop(); return; }
+      if (callState === "connecting") return;
+
+      callState = "connecting"; updateCallUI();
+      clearTranscript();
+      try {
+        await ensureVapiReady();
+        initVapi();
+        await vapi.start(VAPI_ASSISTANT_ID);
+      } catch (err) {
+        console.error(err);
+        showCallError(err?.message || "Failed to start call");
+        callState = "idle"; updateCallUI();
+      }
+    }
+
+    function updateCallUI() {
+      const btn = document.getElementById("callBtn");
+      const status = document.getElementById("callStatus");
+      const panel = document.getElementById("transcriptPanel");
+      const banner = document.getElementById("callBanner");
+      status.classList.remove("error");
+
+      if (callState === "idle") {
+        btn.textContent = "🎙️ Talk to it in your browser";
+        btn.className = "call-btn";
+        status.textContent = "";
+        banner.style.display = "none";
+        banner.classList.remove("active");
+        panel.style.display = "none";
+      } else if (callState === "connecting") {
+        btn.textContent = "Connecting…";
+        btn.className = "call-btn connecting";
+        status.textContent = "Asking for mic permission and connecting…";
+        banner.style.display = "block";
+        banner.classList.remove("active");
+      } else if (callState === "active") {
+        btn.textContent = "🛑 End call";
+        btn.className = "call-btn active";
+        status.textContent = "Connected — speak into your mic. Mute your speakers if you get feedback.";
+        banner.style.display = "block";
+        banner.classList.add("active");
+        panel.style.display = "block";
+        if (!document.getElementById("transcriptLines").children.length) {
+          document.getElementById("transcriptLines").innerHTML = '<div class="transcript-empty">Waiting for the first words…</div>';
+        }
+      } else if (callState === "ended") {
+        btn.textContent = "Call ended";
+        btn.className = "call-btn ended";
+        status.textContent = "Call ended.";
+        banner.style.display = "block";
+        banner.classList.remove("active");
+      }
+    }
+
+    function addTranscriptLine(role, text) {
+      const lines = document.getElementById("transcriptLines");
+      const empty = lines.querySelector(".transcript-empty");
+      if (empty) empty.remove();
+      const line = document.createElement("div");
+      line.className = "transcript-line " + role;
+      line.innerHTML = `<span class="transcript-role">${role === "user" ? "You:" : "AI:"}</span> ${escapeHtml(text)}`;
+      lines.appendChild(line);
+      lines.scrollTop = lines.scrollHeight;
+    }
+
+    function clearTranscript() {
+      document.getElementById("transcriptLines").innerHTML = "";
+    }
+
+    function showCallError(msg) {
+      const status = document.getElementById("callStatus");
+      status.classList.add("error");
+      status.textContent = "Error: " + msg;
+    }
+
+    window.toggleCall = toggleCall;
+
+    function fill(id, value) {
+      document.getElementById(id).value = value;
+    }
+
+    function lookupTool() {
+      const v = document.getElementById('toolStock').value.trim();
+      // Send as stock_number; the backend falls back to name search if it isn't a stock number.
+      callTool('lookup-tool', { stock_number: v, query: v }, 'toolResult');
+    }
+
+    async function callTool(path, body, resultId) {
+      const result = document.getElementById(resultId);
+      result.className = "result show";
+      result.textContent = "Sending request…";
+      try {
+        const t0 = performance.now();
+        const res = await fetch(`${API}/${path}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const ms = Math.round(performance.now() - t0);
+        const data = await res.json();
+        result.className = "result show";
+        result.textContent = `HTTP ${res.status} · ${ms}ms\n\n` + JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.className = "result show error";
+        result.textContent = "Error: " + err.message + "\n\n" +
+          "Likely causes:\n" +
+          "  • Server waking up (try again)\n" +
+          "  • Network blocked";
+      }
+    }
+
+    async function checkHealth() {
+      const serverStatus = document.getElementById("serverStatus");
+      const serverPill   = document.getElementById("serverPill");
+      const dataStatus   = document.getElementById("dataStatus");
+      const dataPill     = document.getElementById("dataPill");
+      try {
+        const t0 = performance.now();
+        const res = await fetch(`${API}/health`);
+        const ms = Math.round(performance.now() - t0);
+        const data = await res.json();
+        serverPill.classList.add("live");
+        serverStatus.textContent = `Server live (${ms}ms)`;
+        dataPill.classList.add("live");
+        dataStatus.textContent = `${data.tools} tools · ${data.customers} customers · ${data.documents} policy chunks`;
+      } catch (err) {
+        serverPill.classList.add("down");
+        serverStatus.textContent = "Server unreachable";
+        dataPill.classList.add("down");
+        dataStatus.textContent = "Could not load data counts";
+      }
+    }
+
+    checkHealth();
+
+    // ---- Data Browser ----
+    const TABS = ["tools", "customers", "policies"];
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      TABS.forEach(t => {
+        const dataPanel = document.getElementById(`dataPanel-${t}`);
+        if (dataPanel) dataPanel.style.display = (t === name) ? "block" : "none";
+        const toolEl = document.getElementById(`tool-${t}`);
+        if (toolEl) toolEl.style.display = (t === name) ? "" : "none";
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+
+    function money(n) {
+      if (n === null || n === undefined) return "—";
+      return "$" + Number(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function tagList(items, cls = "") {
+      if (!items || !items.length) return '<span style="color:var(--muted);font-size:13px;">none</span>';
+      return items.map(i => `<span class="tag ${cls}">${escapeHtml(i)}</span>`).join("");
+    }
+
+    function row(label, valueHtml) {
+      return `<div class="row"><div class="label">${escapeHtml(label)}</div><div class="value">${valueHtml}</div></div>`;
+    }
+
+    function toggleExpand(btn) {
+      const content = btn.nextElementSibling;
+      content.classList.toggle("open");
+      btn.textContent = content.classList.contains("open") ? "Show less" : "Show more details";
+    }
+
+    const TOOL_STATUS = {
+      in_stock:     { label: "In stock",     cls: "success" },
+      low_stock:    { label: "Low stock",    cls: "warn" },
+      out_of_stock: { label: "Order from PDC/DC", cls: "danger" }
+    };
+
+    async function loadTools() {
+      const panel = document.getElementById("dataPanel-tools");
+      panel.innerHTML = '<div class="empty-state">Loading…</div>';
+      try {
+        const res = await fetch(`${API}/data/tools`);
+        const { tools } = await res.json();
+        document.getElementById("toolCount").textContent = tools.length;
+
+        const counts = tools.reduce((acc, t) => { acc[t.status] = (acc[t.status] || 0) + 1; return acc; }, {});
+        const summary = `<p style="color:var(--muted);font-size:13px;margin:0 0 12px;">
+          <strong>${tools.length}</strong> line items on the truck ·
+          ${counts.in_stock || 0} in stock · ${counts.low_stock || 0} low · ${counts.out_of_stock || 0} to order
+        </p>`;
+
+        panel.innerHTML = summary + tools.map(t => {
+          const st = TOOL_STATUS[t.status] || { label: t.status, cls: "muted" };
+          const qtyLine = t.status === "out_of_stock"
+            ? row("Availability", `<span class="tag ${st.cls}">${st.label}</span> ${escapeHtml(t.reorder_eta || "")}`)
+            : row("On truck", `<strong>${t.on_truck_qty}</strong> · ${escapeHtml(t.location_on_truck)}`);
+          return `
+            <div class="data-card">
+              <div class="name">${escapeHtml(t.stock_number)}
+                <span style="font-weight:400;color:var(--muted);font-size:13px;">${escapeHtml(t.category)}</span>
+              </div>
+              <div class="subtitle">${escapeHtml(t.name)}</div>
+              ${row("Status", `<span class="tag ${st.cls}">${st.label}</span>`)}
+              ${qtyLine}
+              ${row("Price", `${money(t.price_cad)} <span style="color:var(--muted);">(list ${money(t.list_price_cad)})</span>`)}
+              ${row("Warranty", escapeHtml(t.warranty))}
+              ${t.notes ? `<button class="expand-toggle" onclick="toggleExpand(this)">Show notes</button>
+              <div class="expand-content">${row("Notes", escapeHtml(t.notes))}${row("PDC", t.pdc_available ? "Available to order" : "Not available")}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        panel.innerHTML = `<div class="empty-state">Could not load inventory: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    const ACCT_STATUS = {
+      current: { label: "Current", cls: "success" },
+      behind:  { label: "Behind",  cls: "warn" },
+      hold:    { label: "On hold", cls: "danger" },
+      new:     { label: "New / cash", cls: "muted" }
+    };
+
+    async function loadCustomers() {
+      const panel = document.getElementById("dataPanel-customers");
+      panel.innerHTML = '<div class="empty-state">Loading…</div>';
+      try {
+        const res = await fetch(`${API}/data/customers`);
+        const { customers } = await res.json();
+        document.getElementById("custCount").textContent = customers.length;
+
+        const counts = customers.reduce((acc, c) => { acc[c.account_status] = (acc[c.account_status] || 0) + 1; return acc; }, {});
+        const summary = `<p style="color:var(--muted);font-size:13px;margin:0 0 12px;">
+          <strong>${customers.length}</strong> accounts on the route ·
+          ${counts.current || 0} current · ${counts.behind || 0} behind · ${counts.hold || 0} on hold · ${counts.new || 0} new
+        </p>`;
+
+        panel.innerHTML = summary + customers.map(c => {
+          const st = ACCT_STATUS[c.account_status] || { label: c.account_status, cls: "muted" };
+          const pastDue = c.weeks_past_due > 0 ? ` <span class="tag danger">${c.weeks_past_due} wks past due</span>` : "";
+          const financeRows = c.account_status === "new"
+            ? row("Account", "Cash only — no RA yet")
+            : row("Balance", `${money(c.balance_owed_cad)} <span style="color:var(--muted);">/ limit ${money(c.credit_limit_cad)}</span>`) +
+              row("Weekly flip", money(c.weekly_payment_cad));
+          return `
+            <div class="data-card">
+              <div class="name">${escapeHtml(c.shop_name)}
+                <span style="font-weight:400;color:var(--muted);font-size:13px;">${escapeHtml(c.contact)}</span>
+              </div>
+              <div class="subtitle">${escapeHtml(c.route_day)} · stop ${c.stop_number}</div>
+              ${row("Status", `<span class="tag ${st.cls}">${st.label}</span>${pastDue}`)}
+              ${financeRows}
+              ${(c.warranty_ready && c.warranty_ready.length) ? row("Warranty ready", tagList(c.warranty_ready, "warn")) : ""}
+              ${(c.open_orders && c.open_orders.length) ? row("Open orders", tagList(c.open_orders, "muted")) : ""}
+              <button class="expand-toggle" onclick="toggleExpand(this)">Show last visit &amp; notes</button>
+              <div class="expand-content">
+                ${row("Last visit", escapeHtml(c.last_visit))}
+                ${c.last_visit_note ? row("Note", escapeHtml(c.last_visit_note)) : ""}
+                ${(c.recent_purchases && c.recent_purchases.length) ? row("Recent buys", tagList(c.recent_purchases, "muted")) : ""}
+                ${c.notes ? row("Account notes", escapeHtml(c.notes)) : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        panel.innerHTML = `<div class="empty-state">Could not load customers: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function togglePolicy(header) {
+      header.nextElementSibling.classList.toggle("open");
+    }
+
+    async function loadPolicies() {
+      const panel = document.getElementById("dataPanel-policies");
+      panel.innerHTML = '<div class="empty-state">Loading…</div>';
+      try {
+        const res = await fetch(`${API}/data/policies`);
+        const { files, totalChunks } = await res.json();
+        document.getElementById("polCount").textContent = totalChunks;
+        panel.innerHTML = `<p style="color:var(--muted);font-size:13px;margin:0 0 12px;">
+          ${files.length} policy files indexed as ${totalChunks} searchable chunks. Click a file to see the exact chunks the AI searches.
+        </p>` + files.map(f => `
+          <div class="policy-file">
+            <div class="policy-file-header" onclick="togglePolicy(this)">
+              <span class="filename">${escapeHtml(f.filename)}</span>
+              <span class="tag muted">${f.chunks.length} chunks</span>
+            </div>
+            <div class="policy-chunks">
+              ${f.chunks.map(c => `
+                <div class="policy-chunk">
+                  <span class="chunk-id">${escapeHtml(c.id)}</span>${escapeHtml(c.content)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        panel.innerHTML = `<div class="empty-state">Could not load policies: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    loadTools();
+    loadCustomers();
+    loadPolicies();
+  </script>
+</body>
+</html>
