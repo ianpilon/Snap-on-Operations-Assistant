@@ -1,5 +1,7 @@
 # Snap-on Operations Assistant
 
+![Snap-on Operations Assistant dashboard](docs/screenshot.png)
+
 A hands-free voice co-pilot for a Snap-on Tools franchisee (mobile tool-truck owner-operator). The operator talks to it while driving the route or walking into a shop. It answers three things about the operator's **own** business, out loud:
 
 - **Truck inventory** — is a tool on the truck, how many, price, warranty, or does it need a PDC/DC order.
